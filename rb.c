@@ -3,25 +3,19 @@
 #define RED 1
 #define BLACK 0
 
-/*
-    Хоёр оюутны ID-г харьцуулах
-*/
+/* ID-аар харьцуулах */
 int less(const Student *a, const Student *b)
 {
     return strcmp(a->id, b->id) < 0;
 }
 
-/*
-    Зүүн хүүхэд улаан эсэх
-*/
+/* Улаан эсэхийг шалгах */
 static int isRed(Elm *p)
 {
     return p != NULL && p->color == RED;
 }
 
-/*
-    Зүүн эргүүлэлт
-*/
+/* Зүүн эргүүлэлт */
 static Elm *rotateLeft(Elm *h)
 {
     Elm *x = h->R;
@@ -35,9 +29,7 @@ static Elm *rotateLeft(Elm *h)
     return x;
 }
 
-/*
-    Баруун эргүүлэлт
-*/
+/* Баруун эргүүлэлт */
 static Elm *rotateRight(Elm *h)
 {
     Elm *x = h->L;
@@ -51,9 +43,7 @@ static Elm *rotateRight(Elm *h)
     return x;
 }
 
-/*
-    Өнгө солих
-*/
+/* Өнгө солих */
 static void flipColors(Elm *h)
 {
     h->color = !h->color;
@@ -65,10 +55,8 @@ static void flipColors(Elm *h)
         h->R->color = !h->R->color;
 }
 
-/*
-    Модны тэнцвэрийг сэргээх
-*/
-static Elm *fixUp(Elm *h)
+/* Тэнцвэржүүлэх */
+static Elm *balance(Elm *h)
 {
     if (isRed(h->R))
         h = rotateLeft(h);
@@ -82,16 +70,14 @@ static Elm *fixUp(Elm *h)
     return h;
 }
 
-/*
-    Оруулах
-*/
+/* PUT - оруулах */
 static Elm *insert(Elm *h, const Student *px)
 {
     if (h == NULL) {
-        Elm *p = (Elm *)malloc(sizeof(Elm));
+        Elm *p = malloc(sizeof(Elm));
 
         if (p == NULL)
-            exit(1);
+            exit(EXIT_FAILURE);
 
         p->x = *px;
         p->color = RED;
@@ -101,22 +87,16 @@ static Elm *insert(Elm *h, const Student *px)
         return p;
     }
 
-    if (less(px, &h->x)) {
+    if (less(px, &h->x))
         h->L = insert(h->L, px);
-    }
-    else if (less(&h->x, px)) {
+    else if (less(&h->x, px))
         h->R = insert(h->R, px);
-    }
-    else {
+    else
         h->x = *px;
-    }
 
-    return fixUp(h);
+    return balance(h);
 }
 
-/*
-    PUT
-*/
 void rb_put(RBT *ptree, const Student *px)
 {
     ptree->root = insert(ptree->root, px);
@@ -125,9 +105,7 @@ void rb_put(RBT *ptree, const Student *px)
         ptree->root->color = BLACK;
 }
 
-/*
-    GET
-*/
+/* GET - хайх */
 Elm *rb_get(const RBT *ptree, const char id[])
 {
     Elm *p = ptree->root;
@@ -146,9 +124,7 @@ Elm *rb_get(const RBT *ptree, const char id[])
     return NULL;
 }
 
-/*
-    Зүүн тал руу улаан холбоос шилжүүлэх
-*/
+/* Улаан холбоосыг зүүн тийш шилжүүлэх */
 static Elm *moveRedLeft(Elm *h)
 {
     flipColors(h);
@@ -162,9 +138,7 @@ static Elm *moveRedLeft(Elm *h)
     return h;
 }
 
-/*
-    Баруун тал руу улаан холбоос шилжүүлэх
-*/
+/* Улаан холбоосыг баруун тийш шилжүүлэх */
 static Elm *moveRedRight(Elm *h)
 {
     flipColors(h);
@@ -177,9 +151,7 @@ static Elm *moveRedRight(Elm *h)
     return h;
 }
 
-/*
-    Хамгийн бага элементийг олох
-*/
+/* Хамгийн бага элементийг олох */
 static Elm *minNode(Elm *h)
 {
     while (h->L != NULL)
@@ -188,9 +160,7 @@ static Elm *minNode(Elm *h)
     return h;
 }
 
-/*
-    Хамгийн бага элементийг устгах
-*/
+/* Хамгийн бага элементийг устгах */
 static Elm *deleteMin(Elm *h)
 {
     if (h->L == NULL) {
@@ -203,18 +173,15 @@ static Elm *deleteMin(Elm *h)
 
     h->L = deleteMin(h->L);
 
-    return fixUp(h);
+    return balance(h);
 }
 
-/*
-    Үндсэн устгах функц
-*/
+/* ID-аар устгах */
 static Elm *deleteNode(Elm *h, const char id[])
 {
     if (strcmp(id, h->x.id) < 0) {
 
         if (h->L != NULL) {
-
             if (!isRed(h->L) && !isRed(h->L->L))
                 h = moveRedLeft(h);
 
@@ -237,27 +204,20 @@ static Elm *deleteNode(Elm *h, const char id[])
                 h = moveRedRight(h);
 
             if (strcmp(id, h->x.id) == 0) {
-
                 Elm *m = minNode(h->R);
 
                 h->x = m->x;
-
                 h->R = deleteMin(h->R);
-
             } else {
-
                 h->R = deleteNode(h->R, id);
-
             }
         }
     }
 
-    return fixUp(h);
+    return balance(h);
 }
 
-/*
-    DEL
-*/
+/* DEL - устгах */
 void rb_del(RBT *ptree, const char id[])
 {
     if (ptree->root == NULL)
@@ -267,10 +227,8 @@ void rb_del(RBT *ptree, const char id[])
         return;
 
     if (!isRed(ptree->root->L) &&
-        !isRed(ptree->root->R)) {
-
+        !isRed(ptree->root->R))
         ptree->root->color = RED;
-    }
 
     ptree->root = deleteNode(ptree->root, id);
 
@@ -278,9 +236,7 @@ void rb_del(RBT *ptree, const char id[])
         ptree->root->color = BLACK;
 }
 
-/*
-    Хэвлэх
-*/
+/* Хэвлэх */
 void print(Elm *p)
 {
     if (p != NULL) {
@@ -289,8 +245,7 @@ void print(Elm *p)
                p->x.id,
                p->x.age,
                p->x.gpa);
-    }
-    else {
+    } else {
         printf("None\n");
     }
 }
