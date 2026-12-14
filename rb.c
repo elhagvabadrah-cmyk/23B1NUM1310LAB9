@@ -58,7 +58,7 @@ static void flipColors(Elm *h)
 /* Тэнцвэржүүлэх */
 static Elm *balance(Elm *h)
 {
-    if (isRed(h->R))
+    if (isRed(h->R) && !isRed(h->L))
         h = rotateLeft(h);
 
     if (isRed(h->L) && isRed(h->L->L))
@@ -70,7 +70,7 @@ static Elm *balance(Elm *h)
     return h;
 }
 
-/* PUT - оруулах */
+/* PUT */
 static Elm *insert(Elm *h, const Student *px)
 {
     if (h == NULL) {
@@ -105,7 +105,7 @@ void rb_put(RBT *ptree, const Student *px)
         ptree->root->color = BLACK;
 }
 
-/* GET - хайх */
+/* GET */
 Elm *rb_get(const RBT *ptree, const char id[])
 {
     Elm *p = ptree->root;
@@ -124,7 +124,7 @@ Elm *rb_get(const RBT *ptree, const char id[])
     return NULL;
 }
 
-/* Улаан холбоосыг зүүн тийш шилжүүлэх */
+/* Зүүн талд улаан холбоос шилжүүлэх */
 static Elm *moveRedLeft(Elm *h)
 {
     flipColors(h);
@@ -138,7 +138,7 @@ static Elm *moveRedLeft(Elm *h)
     return h;
 }
 
-/* Улаан холбоосыг баруун тийш шилжүүлэх */
+/* Баруун талд улаан холбоос шилжүүлэх */
 static Elm *moveRedRight(Elm *h)
 {
     flipColors(h);
@@ -151,7 +151,7 @@ static Elm *moveRedRight(Elm *h)
     return h;
 }
 
-/* Хамгийн бага элементийг олох */
+/* Хамгийн бага элемент */
 static Elm *minNode(Elm *h)
 {
     while (h->L != NULL)
@@ -217,7 +217,7 @@ static Elm *deleteNode(Elm *h, const char id[])
     return balance(h);
 }
 
-/* DEL - устгах */
+/* DEL */
 void rb_del(RBT *ptree, const char id[])
 {
     if (ptree->root == NULL)
